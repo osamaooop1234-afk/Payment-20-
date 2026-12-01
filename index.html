@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كلية علوم البيئة - الدفعة 20</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  body { background:#f0f4f8; color:#1a202c; }
+  
+  /* ===== شاشة تسجيل الدخول ===== */
+  #loginScreen {
+    position:fixed; inset:0; z-index:1000;
+    background: linear-gradient(rgba(0,30,60,0.75), rgba(0,30,60,0.85)),
+      url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Mohammed_V_University%2C_Rabat.jpg/1280px-Mohammed_V_University%2C_Rabat.jpg') center/cover;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    color:#fff; padding:20px;
+  }
+  #loginScreen h1 { font-size:1.8rem; text-align:center; margin-bottom:8px; text-shadow:2px 2px 8px #000; }
+  #loginScreen h2 { font-size:1.1rem; text-align:center; margin-bottom:24px; font-weight:400; text-shadow:1px 1px 6px #000; }
+  .loginBox { background:rgba(255,255,255,0.12); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.3); padding:30px; border-radius:16px; width:100%; max-width:380px; }
+  .loginBox input { width:100%; padding:12px; margin:8px 0; border:none; border-radius:8px; font-size:1rem; }
+  .loginBox button { width:100%; padding:12px; margin-top:12px; background:#1e6b52; color:#fff; border:none; border-radius:8px; font-size:1.1rem; cursor:pointer; font-weight:bold; transition:.3s; }
+  .loginBox button:hover { background:#14503c; }
+  .err { color:#ffb3b3; text-align:center; margin-top:8px; font-size:.9rem; }
+  
+  /* ===== التطبيق ===== */
+  #app { display:none; min-height:100vh; }
+  header {
+    background: linear-gradient(135deg,#0f4c3a,#1e6b52); color:#fff; padding:16px 20px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  }
+  header h1 { font-size:1.2rem; }
+  header h1 small { display:block; font-size:.8rem; font-weight:400; opacity:.9; }
+  .langBtn { background:#fff; color:#0f4c3a; border:none; padding:8px 14px; border-radius:20px; cursor:pointer; font-weight:bold; }
+  
+  nav { display:flex; background:#0a3629; overflow-x:auto; }
+  nav button {
+    flex:1; min-width:130px; padding:14px 10px; background:transparent; color:#cfe6dd;
+    border:none; border-bottom:3px solid transparent; cursor:pointer; font-size:.95rem; font-weight:600;
+    transition:.2s; white-space:nowrap;
+  }
+  nav button.active { color:#fff; border-bottom-color:#4ade80; background:rgba(255,255,255,0.05); }
+  nav button:hover { background:rgba(255,255,255,0.08); }
+  
+  .section { display:none; padding:24px; max-width:1100px; margin:0 auto; }
+  .section.active { display:block; }
+  .section h2 { color:#0f4c3a; margin-bottom:16px; border-right:5px solid #1e6b52; padding-right:12px; }
+  
+  /* بطاقات */
+  .card { background:#fff; border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,0.07); }
+  .card h3 { color:#1e6b52; margin-bottom:12px; }
+  
+  /* الجدول */
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  th, td { padding:10px; text-align:center; border-bottom:1px solid #e2e8f0; font-size:.9rem; }
+  th { background:#0f4c3a; color:#fff; }
+  tr:nth-child(even) { background:#f7fafc; }
+  
+  /* الإعلانات */
+  .announce { background:#fff8e1; border-right:4px solid #f59e0b; padding:12px; border-radius:8px; margin-bottom:10px; }
+  .announce small { color:#92400e; display:block; margin-top:4px; }
+  
+  /* المطورين */
+  .devs { display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; }
+  .dev { background:linear-gradient(135deg,#0f4c3a,#1e6b52); color:#fff; padding:16px 24px; border-radius:12px; text-align:center; flex:1; min-width:200px; }
+  .dev strong { display:block; font-size:1.1rem; margin-bottom:4px; }
+  .dev span { font-size:.85rem; opacity:.85; }
+  
+  /* المواد */
+  .subjectsGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+  .subjectBtn { padding:18px; background:#fff; border:2px solid #e2e8f0; border-radius:12px; cursor:pointer; font-weight:bold; color:#0f4c3a; transition:.2s; }
+  .subjectBtn:hover { border-color:#1e6b52; }
+  .subjectBtn.active { background:#1e6b52; color:#fff; border-color:#1e6b52; }
+  
+  .chatArea { background:#fff; border-radius:12px; padding:16px; min-height:300px; max-height:400px; overflow-y:auto; margin-bottom:12px; }
+  .msg { background:#e8f5e9; padding:10px 14px; border-radius:10px; margin-bottom:8px; max-width:80%; }
+  .msg.me { background:#1e6b52; color:#fff; margin-right:auto; margin-left:0; }
+  .msg small { display:block; font-size:.7rem; opacity:.7; margin-top:4px; }
+  .msg img { max-width:200px; border-radius:8px; margin-top:6px; display:block; }
+  .msg a { color:#0f4c3a; font-weight:bold; }
+  .msg.me a { color:#a7f3d0; }
+  
+  .chatInput { display:flex; gap:8px; flex-wrap:wrap; }
+  .chatInput input[type=text] { flex:1; min-width:150px; padding:10px; border:1px solid #cbd5e0; border-radius:8px; }
+  .chatInput button, .chatInput label { padding:10px 14px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; background:#1e6b52; color:#fff; }
+  .chatInput label { background:#0f4c3a; }
+  
+  /* الأعضاء */
+  .membersGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:16px; }
+  .memberCard { background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06); border-top:4px solid #1e6b52; }
+  .memberCard h3 { color:#0f4c3a; margin-bottom:10px; font-size:1rem; }
+  .memberCard ul { list-style:none; }
+  .memberCard li { padding:8px; border-bottom:1px solid #f0f4f8; font-size:.9rem; }
+  .memberCard li:last-child { border:none; }
+  
+  .empty { text-align:center; color:#94a3b8; padding:30px; }
+  
+  @media(max-width:600px){ header h1{font-size:1rem;} .section{padding:14px;} }
+</style>
+</head>
+<body>
+
+<!-- ===== تسجيل الدخول ===== -->
+<div id="loginScreen">
+  <h1>🎓 كلية علوم البيئة وإدارة مخاطر الكوارث</h1>
+  <h2>College of Environmental Sciences & Disaster Risk Management<br>الدفعة 20 — Batch 20</h2>
+  <div class="loginBox">
+    <input id="userName" type="text" placeholder="الاسم / Name">
+    <input id="userPass" type="password" placeholder="كلمة المرور / Password">
+    <button onclick="login()">دخول / Login</button>
+    <div class="err" id="loginErr"></div>
+    <p style="text-align:center;margin-top:12px;font-size:.8rem;opacity:.8">
+      كلمة المرور الافتراضية: <b>1234</b>
+    </p>
+  </div>
+</div>
+
+<!-- ===== التطبيق ===== -->
+<div id="app">
+  <header>
+    <h1>
+      <span id="hTitle">🎓 كلية علوم البيئة وإدارة مخاطر الكوارث — الدفعة 20</span>
+      <small id="hSub">College of Environmental Sciences & DRM — Batch 20</small>
+    </h1>
+    <button class="langBtn" onclick="toggleLang()" id="langBtn">EN</button>
+  </header>
+
+  <nav>
+    <button class="active" onclick="showSection(0,this)" data-ar="📅 جدول الجامعة" data-en="📅 University">📅 جدول الجامعة</button>
+    <button onclick="showSection(1,this)" data-ar="📚 المواد" data-en="📚 Subjects">📚 المواد</button>
+    <button onclick="showSection(2,this)" data-ar="👥 الأعضاء" data-en="👥 Members">👥 الأعضاء</button>
+    <button onclick="showSection(3,this)" data-ar="ℹ️ حول" data-en="ℹ️ About">ℹ️ حول</button>
+  </nav>
+
+  <!-- ===== القسم 1: الجدول + الإعلانات ===== -->
+  <div class="section active" id="sec0">
+    <h2 id="t0">📅 جدول الجامعة والإعلانات</h2>
+
+    <div class="card">
+      <h3>📅 الجدول الأسبوعي / Weekly Schedule</h3>
+      <table>
+        <tr><th>اليوم</th><th>المادة</th><th>الوقت</th><th>القاعة</th></tr>
+        <tr><td>الأحد</td><td>المادة الأولى</td><td>08:00 - 10:00</td><td>A1</td></tr>
+        <tr><td>الاثنين</td><td>المادة الثانية</td><td>10:00 - 12:00</td><td>A2</td></tr>
+        <tr><td>الثلاثاء</td><td>المادة الثالثة</td><td>08:00 - 10:00</td><td>B1</td></tr>
+        <tr><td>الأربعاء</td><td>المادة الرابعة</td><td>12:00 - 14:00</td><td>B2</td></tr>
+        <tr><td>الخميس</td><td>المادة الخامسة</td><td>10:00 - 12:00</td><td>A1</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>📢 الإعلانات المهمة / Announcements</h3>
+      <div id="announceList">
+        <div class="announce">
+          <strong>بداية الفصل الدراسي</strong>
+          <p>تم تحديد بداية الفصل الدراسي الجديد — يرجى الالتزام بالمواعيد.</p>
+          <small>📅 إدارة الكلية</small>
+        </div>
+        <div class="announce">
+          <strong>تسليم المشاريع</strong>
+          <p>آخر موعد لتسليم مشاريع المواد هو نهاية الشهر.</p>
+          <small>📅 المنسق الأكاديمي</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>👨‍💻 فريق التطوير / Development Team</h3>
+      <div class="devs">
+        <div class="dev">
+          <strong>أسامة محمد عمر</strong>
+          <span>المطور الرئيسي — Lead Developer</span>
+        </div>
+        <div class="dev">
+          <strong>محمد كمال</strong>
+          <span>نائب المطور — Co-Developer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== القسم 2: المواد ===== -->
+  <div class="section" id="sec1">
+    <h2 id="t1">📚 المواد الدراسية (7 مواد)</h2>
+    <div class="subjectsGrid" id="subjectsGrid"></div>
+
+    <div class="card">
+      <h3 id="chatTitle">💬 شات المادة الأولى</h3>
+      <div class="chatArea" id="chatArea">
+        <div class="empty">لا توجد رسائل بعد — كن أول من يكتب!</div>
+      </div>
+      <div class="chatInput">
+        <input type="text" id="chatText" placeholder="اكتب رسالة... / Type a message..." onkeypress="if(event.key==='Enter')sendText()">
+        <button onclick="sendText()">إرسال</button>
+        <label>📎 ملف<input type="file" hidden onchange="sendFile(event)"></label>
+        <label>🖼️ صورة<input type="file" accept="image/*" hidden onchange="sendImage(event)"></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== القسم 3: الأعضاء ===== -->
+  <div class="section" id="sec2">
+    <h2 id="t2">👥 أعضاء المجموعة</h2>
+    <div class="membersGrid">
+      <div class="memberCard">
+        <h3>🏢 إدارة المنظمات / Organizations Management</h3>
+        <ul id="orgList">
+          <li>— (سيتم إضافة الأسماء لاحقاً)</li>
+        </ul>
+      </div>
+      <div class="memberCard">
+        <h3>🚒 الحماية المدنية / Civil Protection</h3>
+        <ul id="civilList">
+          <li>— (سيتم إضافة الأسماء لاحقاً)</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:16px;color:#64748b;font-size:.85rem;text-align:center">
+      ✏️ يمكنك إضافة الأسماء من خلال تعديل الكود في مكان <code>orgList</code> و <code>civilList</code>
+    </p>
+  </div>
+
+  <!-- ===== القسم 4: حول ===== -->
+  <div class="section" id="sec3">
+    <h2 id="t3">ℹ️ حول التطبيق</h2>
+    <div class="card">
+      <h3>🎓 كلية علوم البيئة وإدارة مخاطر الكوارث</h3>
+      <p><b>College of Environmental Sciences and Disaster Risk Management</b></p>
+      <p style="margin-top:8px">الدفعة 20 — Batch 20</p>
+      <p style="margin-top:12px">تطبيق لإدارة الطلاب: الجدول، الإعلانات، المواد، الشات، والأعضاء.</p>
+    </div>
+    <div class="card">
+      <h3>👨‍💻 المطورون</h3>
+      <p>👤 أسامة محمد عمر — المطور الرئيسي</p>
+      <p>👤 محمد كمال — نائب المطور</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== تسجيل الدخول ========== */
+function login(){
+  const name = document.getElementById('userName').value.trim();
+  const pass = document.getElementById('userPass').value.trim();
+  if(!name){ document.getElementById('loginErr').textContent='أدخل اسمك / Enter your name'; return; }
+  if(pass !== '1234'){ document.getElementById('loginErr').textContent='كلمة المرور خاطئة / Wrong password'; return; }
+  sessionStorage.setItem('user', name);
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  buildSubjects();
+}
+
+/* ========== التنقل ========== */
+function showSection(i, btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec'+i).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ========== اللغة ========== */
+let lang = 'ar';
+function toggleLang(){
+  lang = lang==='ar' ? 'en' : 'ar';
+  document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').textContent = lang==='ar' ? 'EN' : 'ع';
+  const t = {
+    ar:['🎓 كلية علوم البيئة وإدارة مخاطر الكوارث — الدفعة 20','College of Environmental Sciences & DRM — Batch 20','📅 جدول الجامعة والإعلانات','📚 المواد الدراسية (7 مواد)','👥 أعضاء المجموعة','ℹ️ حول التطبيق'],
+    en:['🎓 College of Environmental Sciences & DRM — Batch 20','كلية علوم البيئة وإدارة مخاطر الكوارث — الدفعة 20','📅 University Schedule & Announcements','📚 Subjects (7)','👥 Group Members','ℹ️ About']
+  };
+  ['hTitle','hSub','t0','t1','t2','t3'].forEach((id,idx)=>document.getElementById(id).textContent = t[lang][idx]);
+  document.querySelectorAll('nav button').forEach(b=>b.textContent = b.dataset[lang] || b.textContent);
+}
+
+/* ========== المواد ========== */
+const SUBJECTS = ['المادة الأولى','المادة الثانية','المادة الثالثة','المادة الرابعة','المادة الخامسة','المادة السادسة','المادة السابعة'];
+const SUBJECTS_EN = ['Subject 1','Subject 2','Subject 3','Subject 4','Subject 5','Subject 6','Subject 7'];
+let currentSubject = 0;
+
+function buildSubjects(){
+  const grid = document.getElementById('subjectsGrid');
+  grid.innerHTML = SUBJECTS.map((s,i)=>
+    `<div class="subjectBtn ${i===0?'active':''}" onclick="selectSubject(${i},this)">${s}</div>`
+  ).join('');
+  loadChat();
+}
+
+function selectSubject(i, btn){
+  currentSubject = i;
+  document.querySelectorAll('.subjectBtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('chatTitle').textContent = '💬 شات ' + SUBJECTS[i];
+  loadChat();
+}
+
+/* ========== الشات (يُحفظ في المتصفح) ========== */
+function getChatKey(){ return 'chat_subject_' + currentSubject; }
+function getMessages(){ return JSON.parse(localStorage.getItem(getChatKey()) || '[]'); }
+function saveMessages(m){ localStorage.setItem(getChatKey(), JSON.stringify(m)); }
+
+function loadChat(){
+  const area = document.getElementById('chatArea');
+  const msgs = getMessages();
+  if(!msgs.length){ area.innerHTML = '<div class="empty">لا توجد رسائل بعد — كن أول من يكتب!</div>'; return; }
+  area.innerHTML = msgs.map(m=>{
+    const isMe = m.user === sessionStorage.getItem('user');
+    let content = '';
+    if(m.type==='img') content = `<img src="${m.data}" alt="img">`;
+    else if(m.type==='file') content = `📎 <a href="${m.data}" download="${m.name}">${m.name}</a>`;
+    else content = m.text;
+    return `<div class="msg ${isMe?'me':''}"><b>${m.user}</b><br>${content}<small>${m.time}</small></div>`;
+  }).join('');
+  area.scrollTop = area.scrollHeight;
+}
+
+function addMessage(msg){
+  const m = getMessages();
+  m.push(msg);
+  saveMessages(m);
+  loadChat();
+}
+
+function now(){ return new Date().toLocaleString('ar'); }
+
+function sendText(){
+  const inp = document.getElementById('chatText');
+  const txt = inp.value.trim();
+  if(!txt) return;
+  addMessage({user:sessionStorage.getItem('user'), type:'text', text:txt, time:now()});
+  inp.value = '';
+}
+
+function sendFile(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => addMessage({user:sessionStorage.getItem('user'), type:'file', name:f.name, data:ev.target.result, time:now()});
+  r.readAsDataURL(f);
+  e.target.value='';
+}
+
+function sendImage(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => addMessage({user:sessionStorage.getItem('user'), type:'img', data:ev.target.result, time:now()});
+  r.readAsDataURL(f);
+  e.target.value='';
+}
+</script>
+</body>
+  </html>
